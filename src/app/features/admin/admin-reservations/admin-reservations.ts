@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { MatTableModule } from '@angular/material/table';
 import { MatChipsModule } from '@angular/material/chips';
@@ -6,11 +6,19 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
+import { MatInputModule } from '@angular/material/input';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatNativeDateModule } from '@angular/material/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { FormsModule } from '@angular/forms';
 import { ReservationService } from '../../../core/services/reservation.service';
-import { IReservationReadDto } from '../../../models/reservation.model';
+import { IReservationReadDto, ReservationStatus } from '../../../models/reservation.model';
 import { extractErrorMessage } from '../../../core/utils/error-utils';
+
+interface ResourceOption {
+  id: string;
+  name: string;
+}
 
 @Component({
   selector: 'app-admin-reservations',
@@ -22,7 +30,10 @@ import { extractErrorMessage } from '../../../core/utils/error-utils';
     MatButtonModule,
     MatProgressSpinnerModule,
     MatFormFieldModule,
-    MatSelectModule
+    MatSelectModule,
+    MatInputModule,
+    MatDatepickerModule,
+    MatNativeDateModule
   ],
   templateUrl: './admin-reservations.html',
   styleUrl: './admin-reservations.scss',
@@ -34,9 +45,69 @@ export class AdminReservations implements OnInit {
   reservations = signal<IReservationReadDto[]>([]);
   loading = signal(true);
   errorMessage = signal<string | null>(null);
-  statusFilter = signal<string>('all');
+
+  statusFilter = signal<'all' | ReservationStatus>('all');
+  resourceFilter = signal<string>('all');
+  userFilter = signal<string>('all');
+  dateFromFilter = signal<Date | null>(null);
+  dateToFilter = signal<Date | null>(null);
 
   displayedColumns = ['resource', 'user', 'time', 'status', 'actions'];
+
+  resourceOptions = computed<ResourceOption[]>(() => {
+    const map = new Map<string, string>();
+    for (const r of this.reservations()) {
+      if (r.resourceId && r.resourceName) {
+        map.set(r.resourceId, r.resourceName);
+      }
+    }
+    return [...map.entries()]
+      .map(([id, name]) => ({ id, name }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  });
+
+  userOptions = computed<string[]>(() => {
+    const emails = this.reservations()
+      .map(r => r.userEmail)
+      .filter((email): email is string => Boolean(email));
+    return [...new Set(emails)].sort((a, b) => a.localeCompare(b));
+  });
+
+  filteredReservations = computed<IReservationReadDto[]>(() => {
+    const status = this.statusFilter();
+    const resourceId = this.resourceFilter();
+    const userEmail = this.userFilter();
+    const from = this.dateFromFilter();
+    const to = this.dateToFilter();
+
+    const fromStart = from
+      ? new Date(from.getFullYear(), from.getMonth(), from.getDate(), 0, 0, 0, 0)
+      : null;
+
+    const toEnd = to
+      ? new Date(to.getFullYear(), to.getMonth(), to.getDate(), 23, 59, 59, 999)
+      : null;
+
+    return this.reservations().filter(r => {
+      if (status !== 'all' && r.status !== status) return false;
+      if (resourceId !== 'all' && r.resourceId !== resourceId) return false;
+      if (userEmail !== 'all' && r.userEmail !== userEmail) return false;
+
+      const start = new Date(r.startTime);
+      if (fromStart && start < fromStart) return false;
+      if (toEnd && start > toEnd) return false;
+
+      return true;
+    });
+  });
+
+  hasActiveFilters = computed(() =>
+    this.statusFilter() !== 'all' ||
+    this.resourceFilter() !== 'all' ||
+    this.userFilter() !== 'all' ||
+    this.dateFromFilter() !== null ||
+    this.dateToFilter() !== null
+  );
 
   ngOnInit(): void {
     this.loadReservations();
@@ -56,10 +127,12 @@ export class AdminReservations implements OnInit {
     });
   }
 
-  get filteredReservations(): IReservationReadDto[] {
-    const filter = this.statusFilter();
-    if (filter === 'all') return this.reservations();
-    return this.reservations().filter(r => r.status === filter);
+  clearFilters(): void {
+    this.statusFilter.set('all');
+    this.resourceFilter.set('all');
+    this.userFilter.set('all');
+    this.dateFromFilter.set(null);
+    this.dateToFilter.set(null);
   }
 
   canCancel(reservation: IReservationReadDto): boolean {

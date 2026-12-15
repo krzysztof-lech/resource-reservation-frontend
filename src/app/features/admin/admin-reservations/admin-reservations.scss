@@ -1,18 +1,42 @@
 .admin-reservations-container {
   padding: 24px;
-  max-width: 1100px;
+  max-width: 1240px;
   margin: 0 auto;
 }
 
 .header-row {
+  margin-bottom: 20px;
+
+  h1 {
+    margin: 0;
+  }
+}
+
+.content-layout {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.filters-sidebar {
+  flex: 0 0 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .filter-field {
-  width: 200px;
+  width: 100%;
+}
+
+.clear-btn {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.table-column {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .loading-container {
@@ -45,4 +69,15 @@ mat-chip.status-cancelled {
   --mdc-chip-elevated-container-color: #ffebee;
   color: #c62828;
   pointer-events: none;
+}
+
+@media (max-width: 820px) {
+  .content-layout {
+    flex-direction: column;
+  }
+
+  .filters-sidebar {
+    flex: none;
+    width: 100%;
+  }
 }
