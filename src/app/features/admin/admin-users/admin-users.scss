@@ -2,12 +2,31 @@
   padding: 24px;
   max-width: 1000px;
   margin: 0 auto;
+
+  h1 {
+    margin: 0 0 16px;
+  }
+}
+
+.filters-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  .mat-mdc-form-field {
+    margin-bottom: 0;
+  }
 }
 
 .search-field {
-  width: 100%;
+  flex: 1 1 260px;
   max-width: 400px;
-  margin-top: 16px;
+}
+
+.role-field {
+  width: 160px;
 }
 
 .loading-container {
@@ -22,7 +41,6 @@
 
 .users-table {
   width: 100%;
-  margin-top: 16px;
 }
 
 mat-chip.role-admin,

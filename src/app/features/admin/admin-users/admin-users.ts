@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MatTableModule } from '@angular/material/table';
@@ -7,12 +7,15 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { UserService } from '../../../core/services/user.service';
 import { UserReadDto } from '../../../models/user.model';
 import { DatePipe } from '@angular/common';
 import { Subject, debounceTime } from 'rxjs';
+
+export type UserRoleFilter = 'all' | 'Admin' | 'User';
 
 @Component({
   selector: 'app-admin-users',
@@ -24,6 +27,7 @@ import { Subject, debounceTime } from 'rxjs';
     MatChipsModule,
     MatFormFieldModule,
     MatInputModule,
+    MatSelectModule,
     MatProgressSpinnerModule,
     DatePipe
   ],
@@ -38,11 +42,23 @@ export class AdminUsers implements OnInit {
   users = signal<UserReadDto[]>([]);
   loading = signal(true);
   errorMessage = signal<string | null>(null);
+  roleFilter = signal<UserRoleFilter>('all');
 
   displayedColumns = ['name', 'email', 'role', 'createdAt', 'actions'];
 
   searchQuery = '';
   private searchSubject = new Subject<string>();
+
+  filteredUsers = computed(() => {
+    const role = this.roleFilter();
+    const list = this.users();
+
+    if (role === 'all') {
+      return list;
+    }
+
+    return list.filter(u => (u.role || 'User') === role);
+  });
 
   ngOnInit(): void {
     this.loadUsers();
