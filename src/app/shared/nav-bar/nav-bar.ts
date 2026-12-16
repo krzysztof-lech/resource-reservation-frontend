@@ -4,6 +4,7 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '../../core/services/auth.service';
+import { ThemeService } from '../../core/services/theme.service';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map, startWith } from 'rxjs';
 
@@ -21,6 +22,7 @@ import { filter, map, startWith } from 'rxjs';
 export class NavBar {
   private router = inject(Router);
   authService = inject(AuthService);
+  themeService = inject(ThemeService);
 
   isAdminMode = toSignal(
     this.router.events.pipe(

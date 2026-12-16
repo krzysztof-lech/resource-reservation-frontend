@@ -23,6 +23,14 @@
     }
   }
 
+  <button
+    mat-icon-button
+    (click)="themeService.toggle()"
+    [attr.aria-label]="themeService.darkMode() ? 'Switch to light mode' : 'Switch to dark mode'"
+    [title]="themeService.darkMode() ? 'Light mode' : 'Dark mode'">
+    <mat-icon>{{ themeService.darkMode() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+  </button>
+
   @if (authService.isAuthenticated()) {
     <span class="user-email">{{ authService.userEmail() }}</span>
 

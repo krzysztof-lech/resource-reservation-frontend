@@ -27,6 +27,11 @@
 mat-chip.available {
   --mdc-chip-elevated-container-color: #e8f5e9;
   color: #2e7d32;
+
+  :host-context(.dark-theme) & {
+    --mdc-chip-elevated-container-color: #1b3822;
+    color: #81c784;
+  }
 }
 
 .no-slots {
@@ -66,12 +71,38 @@ mat-chip.available {
     cursor: not-allowed;
     text-decoration: line-through;
   }
+
+  :host-context(.dark-theme) & {
+    border-color: rgba(255, 255, 255, 0.16);
+    background: #1b3822;
+    color: #81c784;
+
+    &:hover:not(.unavailable) {
+      background: #244b2e;
+    }
+
+    &.selected {
+      background: #1976d2;
+      color: #ffffff;
+      border-color: #42a5f5;
+    }
+
+    &.unavailable {
+      background: #3a1d22;
+      color: #ef9a9a;
+      border-color: rgba(239, 154, 154, 0.22);
+    }
+  }
 }
 
 .confirm-section {
   margin-top: 16px;
   padding-top: 16px;
   border-top: 1px solid #eee;
+
+  :host-context(.dark-theme) & {
+    border-top-color: rgba(255, 255, 255, 0.12);
+  }
 }
 
 .day-of-week {
@@ -94,6 +125,10 @@ mat-chip.available {
   cursor: pointer;
   font-size: inherit;
   font-family: inherit;
+
+  :host-context(.dark-theme) & {
+    color: #64b5f6;
+  }
 }
 
 
@@ -104,6 +139,10 @@ mat-chip.available {
   border-radius: 4px;
   overflow: hidden;
   background: #f0f0f0;
+
+  :host-context(.dark-theme) & {
+    background: #1e1e1e;
+  }
 }
 
 .carousel-image {
@@ -156,7 +195,15 @@ mat-chip.available {
   cursor: pointer;
   padding: 0;
 
+  :host-context(.dark-theme) & {
+    background: #555;
+  }
+
   &.active {
     background: #1976d2;
+
+    :host-context(.dark-theme) & {
+      background: #64b5f6;
+    }
   }
 }
