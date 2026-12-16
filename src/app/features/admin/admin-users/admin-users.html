@@ -16,6 +16,16 @@
         <mat-option value="User">User</mat-option>
       </mat-select>
     </mat-form-field>
+
+    <mat-form-field appearance="outline" class="sort-field">
+      <mat-label>Sort by</mat-label>
+      <mat-select [(ngModel)]="sortBy">
+        <mat-option value="newest">Newest first</mat-option>
+        <mat-option value="oldest">Oldest first</mat-option>
+        <mat-option value="name-asc">Name (A–Z)</mat-option>
+        <mat-option value="name-desc">Name (Z–A)</mat-option>
+      </mat-select>
+    </mat-form-field>
   </div>
 
   @if (loading()) {

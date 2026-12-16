@@ -16,6 +16,7 @@ import { DatePipe } from '@angular/common';
 import { Subject, debounceTime } from 'rxjs';
 
 export type UserRoleFilter = 'all' | 'Admin' | 'User';
+export type UserSortOption = 'newest' | 'oldest' | 'name-asc' | 'name-desc';
 
 @Component({
   selector: 'app-admin-users',
@@ -43,6 +44,7 @@ export class AdminUsers implements OnInit {
   loading = signal(true);
   errorMessage = signal<string | null>(null);
   roleFilter = signal<UserRoleFilter>('all');
+  sortBy = signal<UserSortOption>('newest');
 
   displayedColumns = ['name', 'email', 'role', 'createdAt', 'actions'];
 
@@ -51,13 +53,28 @@ export class AdminUsers implements OnInit {
 
   filteredUsers = computed(() => {
     const role = this.roleFilter();
+    const sort = this.sortBy();
     const list = this.users();
 
-    if (role === 'all') {
-      return list;
-    }
+    const filtered = role === 'all'
+      ? [...list]
+      : list.filter(u => (u.role || 'User') === role);
 
-    return list.filter(u => (u.role || 'User') === role);
+    const getFullName = (u: UserReadDto): string =>
+      `${u.firstName || ''} ${u.lastName || ''}`.trim();
+
+    return filtered.sort((a, b) => {
+      switch (sort) {
+        case 'newest':
+          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        case 'oldest':
+          return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+        case 'name-asc':
+          return getFullName(a).localeCompare(getFullName(b), undefined, { sensitivity: 'base' });
+        case 'name-desc':
+          return getFullName(b).localeCompare(getFullName(a), undefined, { sensitivity: 'base' });
+      }
+    });
   });
 
   ngOnInit(): void {
