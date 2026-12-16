@@ -1,16 +1,18 @@
 import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { MatTableModule } from '@angular/material/table';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatInputModule } from '@angular/material/input';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { FormsModule } from '@angular/forms';
 import { ReservationService } from '../../../core/services/reservation.service';
 import { IReservationReadDto, ReservationStatus } from '../../../models/reservation.model';
 import { extractErrorMessage } from '../../../core/utils/error-utils';
@@ -28,10 +30,12 @@ interface ResourceOption {
     MatTableModule,
     MatChipsModule,
     MatButtonModule,
+    MatIconModule,
     MatProgressSpinnerModule,
     MatFormFieldModule,
     MatSelectModule,
     MatInputModule,
+    MatAutocompleteModule,
     MatDatepickerModule,
     MatNativeDateModule
   ],
@@ -52,6 +56,9 @@ export class AdminReservations implements OnInit {
   dateFromFilter = signal<Date | null>(null);
   dateToFilter = signal<Date | null>(null);
 
+  resourceSearch = signal<string>('');
+  userSearch = signal<string>('');
+
   displayedColumns = ['resource', 'user', 'time', 'status', 'actions'];
 
   resourceOptions = computed<ResourceOption[]>(() => {
@@ -66,11 +73,27 @@ export class AdminReservations implements OnInit {
       .sort((a, b) => a.name.localeCompare(b.name));
   });
 
+  filteredResourceOptions = computed<ResourceOption[]>(() => {
+    const query = this.resourceSearch().trim().toLowerCase();
+    if (!query) return this.resourceOptions();
+    return this.resourceOptions().filter(r =>
+      r.name.toLowerCase().includes(query)
+    );
+  });
+
   userOptions = computed<string[]>(() => {
     const emails = this.reservations()
       .map(r => r.userEmail)
       .filter((email): email is string => Boolean(email));
     return [...new Set(emails)].sort((a, b) => a.localeCompare(b));
+  });
+
+  filteredUserOptions = computed<string[]>(() => {
+    const query = this.userSearch().trim().toLowerCase();
+    if (!query) return this.userOptions();
+    return this.userOptions().filter(email =>
+      email.toLowerCase().includes(query)
+    );
   });
 
   filteredReservations = computed<IReservationReadDto[]>(() => {
@@ -127,10 +150,61 @@ export class AdminReservations implements OnInit {
     });
   }
 
+  displayResource = (option: ResourceOption | string | null): string => {
+    if (!option || option === 'all') return '';
+    return typeof option === 'string' ? option : option.name;
+  };
+
+  onResourceSearchChange(value: string): void {
+    this.resourceSearch.set(value);
+    if (!value.trim()) {
+      this.resourceFilter.set('all');
+    }
+  }
+
+  onResourceSelected(option: ResourceOption | 'all'): void {
+    if (option === 'all') {
+      this.resourceFilter.set('all');
+      this.resourceSearch.set('');
+    } else {
+      this.resourceFilter.set(option.id);
+      this.resourceSearch.set(option.name);
+    }
+  }
+
+  clearResourceFilter(): void {
+    this.resourceFilter.set('all');
+    this.resourceSearch.set('');
+  }
+
+  onUserSearchChange(value: string): void {
+    this.userSearch.set(value);
+    if (!value.trim()) {
+      this.userFilter.set('all');
+    }
+  }
+
+  onUserSelected(email: string): void {
+    if (email === 'all') {
+      this.userFilter.set('all');
+      this.userSearch.set('');
+    } else {
+      this.userFilter.set(email);
+      this.userSearch.set(email);
+    }
+  }
+
+  clearUserFilter(): void {
+    this.userFilter.set('all');
+    this.userSearch.set('');
+  }
+
   clearFilters(): void {
     this.statusFilter.set('all');
     this.resourceFilter.set('all');
+    this.resourceSearch.set('');
     this.userFilter.set('all');
+    this.userSearch.set('');
     this.dateFromFilter.set(null);
     this.dateToFilter.set(null);
   }

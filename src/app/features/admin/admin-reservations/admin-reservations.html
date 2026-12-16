@@ -7,22 +7,69 @@
     <aside class="filters-sidebar">
       <mat-form-field appearance="outline" class="filter-field">
         <mat-label>Resource</mat-label>
-        <mat-select [(ngModel)]="resourceFilter">
+        <input
+          type="text"
+          matInput
+          placeholder="All"
+          [ngModel]="resourceSearch()"
+          (ngModelChange)="onResourceSearchChange($event)"
+          [matAutocomplete]="resourceAuto"
+        />
+        @if (resourceSearch()) {
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            aria-label="Clear resource filter"
+            (click)="clearResourceFilter()"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+        <mat-autocomplete
+          #resourceAuto="matAutocomplete"
+          [autoActiveFirstOption]="true"
+          [displayWith]="displayResource"
+          (optionSelected)="onResourceSelected($event.option.value)"
+        >
           <mat-option value="all">All</mat-option>
-          @for (res of resourceOptions(); track res.id) {
-            <mat-option [value]="res.id">{{ res.name }}</mat-option>
+          @for (res of filteredResourceOptions(); track res.id) {
+            <mat-option [value]="res">{{ res.name }}</mat-option>
           }
-        </mat-select>
+        </mat-autocomplete>
       </mat-form-field>
 
       <mat-form-field appearance="outline" class="filter-field">
         <mat-label>User</mat-label>
-        <mat-select [(ngModel)]="userFilter">
+        <input
+          type="text"
+          matInput
+          placeholder="All"
+          [ngModel]="userSearch()"
+          (ngModelChange)="onUserSearchChange($event)"
+          [matAutocomplete]="userAuto"
+        />
+        @if (userSearch()) {
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            aria-label="Clear user filter"
+            (click)="clearUserFilter()"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+        <mat-autocomplete
+          #userAuto="matAutocomplete"
+          [autoActiveFirstOption]="true"
+          (optionSelected)="onUserSelected($event.option.value)"
+        >
           <mat-option value="all">All</mat-option>
-          @for (email of userOptions(); track email) {
+          @for (email of filteredUserOptions(); track email) {
             <mat-option [value]="email">{{ email }}</mat-option>
           }
-        </mat-select>
+        </mat-autocomplete>
       </mat-form-field>
 
       <mat-form-field appearance="outline" class="filter-field">
